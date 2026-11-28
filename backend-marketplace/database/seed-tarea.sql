@@ -5,8 +5,9 @@ INSERT IGNORE INTO roles (nombre, createdAt, updatedAt) VALUES
 ('ADMIN', NOW(), NOW()), ('CUSTOMER', NOW(), NOW());
 
 INSERT IGNORE INTO categories (nombre, descripcion, createdAt, updatedAt) VALUES
-('Computadoras', 'Laptops, monitores y almacenamiento', NOW(), NOW()),
-('Periféricos', 'Mouse, teclados y webcams', NOW(), NOW()),
+('Laptops', 'Portátiles para estudio, trabajo y gaming', NOW(), NOW()),
 ('Audio', 'Audífonos y parlantes', NOW(), NOW()),
-('Celulares', 'Smartphones', NOW(), NOW()),
-('Wearables', 'Relojes y pulseras inteligentes', NOW(), NOW());
+('Wearables', 'Smartwatches y pulseras inteligentes', NOW(), NOW()),
+('Accesorios', 'Mouse, monitores, webcams y almacenamiento', NOW(), NOW()),
+('Gaming', 'Teclados, mandos y periféricos gamer', NOW(), NOW()),
+('Celulares', 'Smartphones', NOW(), NOW());
