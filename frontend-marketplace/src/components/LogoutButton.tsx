@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { clearSession } from '@/lib/session';
+import { LogOutIcon } from '@/components/Icons';
 
-export default function LogoutButton() {
+export default function LogoutButton({ withLabel = false }: { withLabel?: boolean }) {
   const router = useRouter();
 
   const handleLogout = () => {
@@ -15,9 +16,12 @@ export default function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="text-sm px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+      aria-label="Cerrar sesión"
+      title="Cerrar sesión"
+      className="flex items-center gap-3 rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
     >
-      Cerrar sesión
+      <LogOutIcon className="h-5 w-5" />
+      {withLabel && <span className="text-sm font-medium">Salir</span>}
     </button>
   );
 }
