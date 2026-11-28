@@ -1,8 +1,17 @@
+export interface Category {
+  id: number;
+  nombre: string;
+  descripcion?: string | null;
+}
+
 export interface Product {
   id: number;
   nombre: string;
   precio: number;
   descripcion?: string;
+  categoryId?: number | null;
+  imageUrl?: string | null;
+  category?: Pick<Category, 'id' | 'nombre'> | null;
   createdAt?: string;
   updatedAt?: string;
 }
