@@ -65,7 +65,6 @@ export default function AdminPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts();
     fetchCategories();
   }, [fetchProducts, fetchCategories]);
