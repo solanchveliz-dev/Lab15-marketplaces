@@ -25,6 +25,13 @@ export default function ProductImage({ src, alt, category, className = '', iconC
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} onError={() => setFailed(true)} className={`bg-white object-contain ${className}`} />
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`bg-white object-contain p-2 ${className}`}
+    />
   );
 }

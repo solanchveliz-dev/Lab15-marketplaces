@@ -6,17 +6,15 @@ import { getProducts } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import FlashCountdown from '@/components/FlashCountdown';
 import Newsletter from '@/components/Newsletter';
+import ProductImage from '@/components/ProductImage';
+import { IMAGES, categoryImage } from '@/lib/images';
 import {
   ArrowRightIcon,
   BadgeCheckIcon,
   CategoryIcon,
-  GamepadIcon,
   HeadphonesIcon,
-  LaptopIcon,
-  PhoneIcon,
   ShieldCheckIcon,
   TruckIcon,
-  WatchIcon,
 } from '@/components/Icons';
 
 const CIRCLE_COLORS = [
@@ -112,19 +110,19 @@ export default async function HomePage({
             </div>
           </div>
 
-          <div className="relative mx-auto hidden h-80 w-full max-w-lg lg:block">
-            <div className="absolute inset-x-8 bottom-2 h-10 rounded-[50%] bg-black/50 blur-xl" />
-            <div className="absolute left-0 top-10 rounded-3xl bg-white/10 p-10 shadow-2xl ring-1 ring-white/15 backdrop-blur">
-              <LaptopIcon className="h-32 w-32 text-blue-300" />
+          <div className="relative mx-auto hidden h-96 w-full max-w-xl lg:block">
+            <div className="absolute inset-x-10 bottom-4 h-12 rounded-[50%] bg-black/60 blur-xl" />
+            <div className="absolute left-0 top-12 h-60 w-80 overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-white/20">
+              <ProductImage src={IMAGES.laptop} alt="Laptop" category="Laptops" className="h-full w-full" iconClassName="h-24 w-24" />
             </div>
-            <div className="absolute left-48 top-0 rounded-3xl bg-white/10 p-7 shadow-2xl ring-1 ring-white/15 backdrop-blur">
-              <PhoneIcon className="h-24 w-24 text-violet-300" />
+            <div className="absolute right-24 top-0 h-44 w-36 overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-white/20">
+              <ProductImage src={IMAGES.phone} alt="Smartphone" category="Celulares" className="h-full w-full" iconClassName="h-14 w-14" />
             </div>
-            <div className="absolute bottom-6 left-44 rounded-3xl bg-white/10 p-6 shadow-2xl ring-1 ring-white/15 backdrop-blur">
-              <HeadphonesIcon className="h-20 w-20 text-sky-300" />
+            <div className="absolute right-0 top-28 h-40 w-36 overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-white/20">
+              <ProductImage src={IMAGES.watch} alt="Smartwatch" category="Wearables" className="h-full w-full" iconClassName="h-14 w-14" />
             </div>
-            <div className="absolute right-0 top-16 rounded-3xl bg-white/10 p-7 shadow-2xl ring-1 ring-white/15 backdrop-blur">
-              <WatchIcon className="h-24 w-24 text-indigo-300" />
+            <div className="absolute bottom-6 right-36 h-36 w-40 overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-white/20">
+              <ProductImage src={IMAGES.headphones} alt="Audífonos" category="Audio" className="h-full w-full" iconClassName="h-14 w-14" />
             </div>
           </div>
         </div>
@@ -145,10 +143,20 @@ export default async function HomePage({
             const active = String(c.id) === category;
             return (
               <Link key={c.id} href={`/?category=${c.id}#filtro`} className="group flex w-24 shrink-0 flex-col items-center gap-2">
-                <span className={`flex h-20 w-20 items-center justify-center rounded-full transition group-hover:scale-105 ${
-                  active ? 'bg-brand-600 text-white ring-4 ring-brand-100' : CIRCLE_COLORS[i % CIRCLE_COLORS.length]
-                }`}>
-                  <CategoryIcon name={c.nombre} className="h-9 w-9" />
+                <span className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full transition group-hover:scale-105 ${
+                  active ? 'ring-4 ring-brand-500' : 'ring-1 ring-slate-200'
+                } ${CIRCLE_COLORS[i % CIRCLE_COLORS.length]}`}>
+                  {categoryImage(c.nombre) ? (
+                    <ProductImage
+                      src={categoryImage(c.nombre)}
+                      alt={c.nombre}
+                      category={c.nombre}
+                      className="h-full w-full rounded-full"
+                      iconClassName="h-9 w-9"
+                    />
+                  ) : (
+                    <CategoryIcon name={c.nombre} className="h-9 w-9" />
+                  )}
                 </span>
                 <span className={`text-sm font-medium ${active ? 'text-brand-600' : 'text-slate-700'}`}>{c.nombre}</span>
               </Link>
@@ -174,7 +182,8 @@ export default async function HomePage({
       {/* BANNERS */}
       <section className="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-900 via-indigo-900 to-night-900 p-8">
-          <HeadphonesIcon className="absolute -right-4 bottom-0 h-48 w-48 text-violet-400/30" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={IMAGES.jblHeadphones} alt="" referrerPolicy="no-referrer" className="pointer-events-none absolute -bottom-4 right-0 h-48 w-48 object-contain opacity-90" />
           <h3 className="text-3xl font-black italic text-violet-200">OFERTAS FLASH</h3>
           <p className="mt-2 text-slate-300">Tecnología top a menor precio. ¡Solo por hoy!</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -185,7 +194,8 @@ export default async function HomePage({
           </div>
         </div>
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 to-violet-100 p-8">
-          <GamepadIcon className="absolute -right-4 bottom-0 h-48 w-48 text-brand-500/20" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={IMAGES.speaker} alt="" referrerPolicy="no-referrer" className="pointer-events-none absolute -bottom-4 right-2 h-44 w-44 object-contain" />
           <span className="absolute right-6 top-6 rounded-full bg-gradient-to-r from-brand-600 to-violet-600 px-3 py-1 text-xs font-bold text-white">NUEVO</span>
           <h3 className="text-3xl font-extrabold text-slate-900">Novedades</h3>
           <p className="mt-2 text-slate-600">Sé el primero en conocer lo que viene.</p>
