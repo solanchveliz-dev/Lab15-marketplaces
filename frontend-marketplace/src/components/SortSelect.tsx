@@ -21,12 +21,12 @@ export default function SortSelect({ value, params }: Props) {
   };
 
   return (
-    <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-ink-800 px-3 py-2 text-sm">
-      <span className="text-gray-400">Ordenar por:</span>
+    <label className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+      <span className="text-slate-500">Ordenar por:</span>
       <select
         value={value}
         onChange={(e) => handleChange(e.target.value)}
-        className="bg-transparent font-medium text-white focus:outline-none [&>option]:bg-ink-800"
+        className="bg-transparent font-medium text-slate-900 focus:outline-none"
       >
         <option value="recent">Más recientes</option>
         <option value="price_asc">Precio: menor a mayor</option>

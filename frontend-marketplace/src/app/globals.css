@@ -5,23 +5,20 @@
 }
 
 @theme {
-  --color-ink-950: #0a0817;
-  --color-ink-900: #110e24;
-  --color-ink-800: #18153a;
-  --color-ink-700: #252050;
-  --color-ink-600: #342d6b;
-}
-
-:root {
-  color-scheme: dark;
+  --color-brand-50: #eff4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-500: #3b6cf6;
+  --color-brand-600: #2557eb;
+  --color-brand-700: #1d46c8;
+  --color-night-900: #0b1023;
+  --color-night-800: #121a36;
 }
 
 body {
-  background: var(--color-ink-950);
-  color: #e5e7eb;
+  background: #ffffff;
+  color: #0f172a;
 }
 
-/* Inputs numéricos sin flechas */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;

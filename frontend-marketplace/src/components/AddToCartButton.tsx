@@ -26,8 +26,9 @@ export default function AddToCartButton({ product, variant = 'icon' }: { product
       <button
         onClick={handleAdd}
         aria-label="Agregar al carrito"
-        className={`flex h-9 w-9 items-center justify-center rounded-lg text-white transition-colors ${
-          added ? 'bg-emerald-500' : 'bg-violet-600 hover:bg-violet-500'
+        title="Agregar al carrito"
+        className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+          added ? 'bg-emerald-500 text-white' : 'bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white'
         }`}
       >
         <CartIcon className="h-4 w-4" />
@@ -37,29 +38,19 @@ export default function AddToCartButton({ product, variant = 'icon' }: { product
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center rounded-xl border border-white/10 bg-ink-800">
-        <button
-          onClick={() => setQty((q) => Math.max(1, q - 1))}
-          aria-label="Disminuir"
-          className="p-3 text-gray-300 hover:text-white"
-        >
+      <div className="flex items-center rounded-xl border border-slate-300">
+        <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Disminuir" className="p-3 text-slate-500 hover:text-slate-900">
           <MinusIcon className="h-4 w-4" />
         </button>
         <span className="w-8 text-center font-semibold">{qty}</span>
-        <button
-          onClick={() => setQty((q) => q + 1)}
-          aria-label="Aumentar"
-          className="p-3 text-gray-300 hover:text-white"
-        >
+        <button onClick={() => setQty((q) => q + 1)} aria-label="Aumentar" className="p-3 text-slate-500 hover:text-slate-900">
           <PlusIcon className="h-4 w-4" />
         </button>
       </div>
       <button
         onClick={handleAdd}
-        className={`flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-white shadow-lg transition-colors ${
-          added
-            ? 'bg-emerald-500 shadow-emerald-500/30'
-            : 'bg-violet-600 shadow-violet-600/30 hover:bg-violet-500'
+        className={`flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-white shadow-md transition-colors ${
+          added ? 'bg-emerald-500' : 'bg-brand-600 shadow-brand-600/30 hover:bg-brand-700'
         }`}
       >
         <CartIcon className="h-5 w-5" />

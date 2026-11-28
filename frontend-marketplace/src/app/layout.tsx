@@ -22,7 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className={jakarta.variable}>
-      <body className="min-h-screen flex flex-col bg-ink-950 font-sans text-gray-100 antialiased">
+      <body className="min-h-screen flex flex-col bg-white font-sans text-slate-900 antialiased">
         <CartProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

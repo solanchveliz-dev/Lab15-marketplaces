@@ -11,15 +11,13 @@ interface Props {
   iconClassName?: string;
 }
 
-// Imagen del producto con respaldo (ícono de su categoría) si no hay URL o falla
+// Imagen del producto; si no tiene URL (o falla) muestra el ícono de su categoría
 export default function ProductImage({ src, alt, category, className = '', iconClassName = 'h-16 w-16' }: Props) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
-      <div
-        className={`flex items-center justify-center bg-gradient-to-br from-ink-700 to-ink-900 text-violet-300/80 ${className}`}
-      >
+      <div className={`flex items-center justify-center bg-gradient-to-br from-brand-50 to-violet-100 text-brand-600 ${className}`}>
         <CategoryIcon name={category} className={iconClassName} />
       </div>
     );
@@ -27,6 +25,6 @@ export default function ProductImage({ src, alt, category, className = '', iconC
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} onError={() => setFailed(true)} className={`object-cover ${className}`} />
+    <img src={src} alt={alt} onError={() => setFailed(true)} className={`bg-white object-contain ${className}`} />
   );
 }
