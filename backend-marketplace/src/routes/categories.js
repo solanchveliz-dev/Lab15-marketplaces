@@ -3,8 +3,8 @@ const router = express.Router();
 const categoryController = require('../controllers/category.controller');
 const { verifyToken, authorizeRoles } = require('../middlewares/auth');
 
-// Lectura: cualquier usuario autenticado (CUSTOMER o ADMIN)
-router.get('/', verifyToken, authorizeRoles('CUSTOMER', 'ADMIN'), categoryController.getAllCategories);
+// Lectura pública: la landing muestra las categorías antes de iniciar sesión
+router.get('/', categoryController.getAllCategories);
 
 // Escritura: solo ADMIN
 router.post('/', verifyToken, authorizeRoles('ADMIN'), categoryController.createCategory);

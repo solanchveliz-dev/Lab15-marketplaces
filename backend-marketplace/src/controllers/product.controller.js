@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { Product, Category } = require('../models');
 
 const includeCategory = [{ model: Category, as: 'category', attributes: ['id', 'nombre'] }];
@@ -10,13 +11,42 @@ const categoryExists = async (categoryId) => {
 
 exports.getAllProducts = async (req, res) => {
   try {
+    const { categoryId, q, minPrice, maxPrice, sort } = req.query;
     const where = {};
-    if (req.query.categoryId) where.categoryId = req.query.categoryId;
+
+    // ?categoryId=1  o  ?categoryId=1,3,5
+    if (categoryId) {
+      const ids = String(categoryId).split(',').map(Number).filter(Boolean);
+      if (ids.length) where.categoryId = { [Op.in]: ids };
+    }
+
+    // ?q=texto  (busca en nombre y descripción)
+    if (q) {
+      where[Op.or] = [
+        { nombre: { [Op.like]: `%${q}%` } },
+        { descripcion: { [Op.like]: `%${q}%` } }
+      ];
+    }
+
+    // ?minPrice=100&maxPrice=500
+    if (minPrice || maxPrice) {
+      where.precio = {};
+      if (minPrice) where.precio[Op.gte] = Number(minPrice);
+      if (maxPrice) where.precio[Op.lte] = Number(maxPrice);
+    }
+
+    // ?sort=recent | price_asc | price_desc | name
+    const orders = {
+      recent: [['createdAt', 'DESC']],
+      price_asc: [['precio', 'ASC']],
+      price_desc: [['precio', 'DESC']],
+      name: [['nombre', 'ASC']]
+    };
 
     const products = await Product.findAll({
       where,
       include: includeCategory,
-      order: [['id', 'ASC']]
+      order: orders[sort] || [['id', 'ASC']]
     });
     res.json({
       success: true,

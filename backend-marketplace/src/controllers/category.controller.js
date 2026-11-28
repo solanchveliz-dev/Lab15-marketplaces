@@ -1,8 +1,16 @@
-const { Category, Product } = require('../models');
+const { sequelize, Category, Product } = require('../models');
 
 exports.getAllCategories = async (req, res) => {
   try {
-    const categories = await Category.findAll({ order: [['nombre', 'ASC']] });
+    const categories = await Category.findAll({
+      attributes: {
+        include: [[
+          sequelize.literal('(SELECT COUNT(*) FROM products AS p WHERE p.categoryId = `Category`.`id`)'),
+          'productCount'
+        ]]
+      },
+      order: [['id', 'ASC']]
+    });
     res.json({
       success: true,
       message: 'Categorías obtenidas correctamente',
