@@ -1,9 +1,17 @@
 # Lab 15 – Mini Marketplace: guía de pasos, capturas y entrega
 
-## Repositorios (nombres para GitHub)
+## Repositorio
 
-| Proyecto | Nombre del repositorio |
-|---|---|
+https://github.com/solanchveliz-dev/Lab15-marketplaces  (un solo repo con 2 carpetas)
+
+```bash
+git clone https://github.com/solanchveliz-dev/Lab15-marketplaces.git
+cd Lab15-marketplaces
+```
+
+El tag `laboratorio` marca dónde termina el laboratorio y empieza la tarea.
+
+---|---|
 | Backend (Node + Express + Sequelize) | `backend-marketplace` |
 | Frontend (Next.js) | `frontend-marketplace` |
 
@@ -30,7 +38,7 @@ export GIT_COMMITTER_NAME="Tu Nombre"; export GIT_COMMITTER_EMAIL="tu@correo.com
 ## PARTE A – LABORATORIO (usa la versión del tag `laboratorio`)
 
 ```bash
-git checkout laboratorio      # en backend-marketplace y en frontend-marketplace
+git checkout laboratorio      # desde la raíz del repo
 ```
 
 ### Parte 1 – Base de datos
@@ -102,10 +110,10 @@ Al arrancar, el backend crea solo las tablas `roles`, `users`, `categories`, las
 - **Figura 32.** Aplicación funcionando en producción (dominio vercel.app)
 
 ### Despliegue
-**Render (backend):** New → Web Service → repo `backend-marketplace` → Build `npm install`, Start `npm start`.
+**Render (backend):** New → Web Service → repo `Lab15-marketplaces` → **Root Directory `backend-marketplace`** → Build `npm install`, Start `npm start`.
 Variables: `DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD JWT_SECRET JWT_EXPIRES_IN=1d FRONTEND_URL`.
 
-**Vercel (frontend):** Add New → Project → repo `frontend-marketplace` →
+**Vercel (frontend):** Add New → Project → repo `Lab15-marketplaces` → **Root Directory `frontend-marketplace`** →
 variable `NEXT_PUBLIC_API_URL=https://TU-BACKEND.onrender.com/api` → Deploy.
 
 **CORS:** copia el dominio `https://TU-APP.vercel.app` (sin `/` final) en `FRONTEND_URL` de Render y

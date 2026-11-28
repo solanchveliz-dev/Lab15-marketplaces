@@ -1,4 +1,4 @@
-# lab15-marketplace
+# Lab15-marketplaces
 
 Mini Marketplace fullstack — Laboratorio 15 (Desarrollo de Aplicaciones Web Avanzado).
 
