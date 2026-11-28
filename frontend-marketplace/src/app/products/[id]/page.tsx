@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Product, ApiResponse } from '@/types/product';
+import { API_URL, authHeaders } from '@/lib/api';
+import { getServerSession } from '@/lib/server-session';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
-
-async function getProduct(id: string): Promise<Product | null> {
+async function getProduct(id: string, token: string | null): Promise<Product | null> {
   try {
     const res = await fetch(`${API_URL}/products/${id}`, {
       cache: 'no-store',
+      headers: authHeaders(token),
     });
 
     if (!res.ok) return null;
@@ -26,7 +27,8 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = await getProduct(id);
+  const { token } = await getServerSession();
+  const product = await getProduct(id, token);
 
   if (!product) {
     notFound();
@@ -41,28 +43,48 @@ export default async function ProductDetailPage({
         ← Volver a productos
       </Link>
 
-      <div className="bg-white border border-gray-200 rounded-lg p-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
-          {product.nombre}
-        </h1>
-
-        <div className="text-3xl font-bold text-gray-900 mb-6">
-          S/ {product.precio}
-        </div>
-
-        {product.descripcion && (
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              Descripción
-            </h2>
-            <p className="text-gray-600 leading-relaxed">
-              {product.descripcion}
-            </p>
-          </div>
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden md:flex">
+        {product.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.imageUrl}
+            alt={product.nombre}
+            className="w-full md:w-1/2 h-72 md:h-auto object-cover bg-gray-100"
+          />
         )}
 
-        <div className="pt-6 border-t border-gray-200 text-sm text-gray-500">
-          ID del producto: {product.id}
+        <div className="p-8 flex-1">
+          {product.category && (
+            <Link
+              href={`/?category=${product.category.id}`}
+              className="inline-block mb-3 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
+            >
+              {product.category.nombre}
+            </Link>
+          )}
+
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            {product.nombre}
+          </h1>
+
+          <div className="text-3xl font-bold text-gray-900 mb-6">
+            S/ {Number(product.precio).toFixed(2)}
+          </div>
+
+          {product.descripcion && (
+            <div className="mb-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-2">
+                Descripción
+              </h2>
+              <p className="text-gray-600 leading-relaxed">
+                {product.descripcion}
+              </p>
+            </div>
+          )}
+
+          <div className="pt-6 border-t border-gray-200 text-sm text-gray-500">
+            ID del producto: {product.id}
+          </div>
         </div>
       </div>
     </div>
