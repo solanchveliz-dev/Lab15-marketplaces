@@ -5,19 +5,27 @@ import { useRouter } from 'next/navigation';
 import { Product, Category, ApiResponse } from '@/types/product';
 import { API_URL } from '@/lib/api';
 import { getClientToken, clearSession } from '@/lib/session';
+import { formatPrice } from '@/lib/format';
+import ProductImage from '@/components/ProductImage';
+import LogoutButton from '@/components/LogoutButton';
+import { PackageIcon, PencilIcon, PlusIcon, TagIcon, TrashIcon, XIcon } from '@/components/Icons';
 
 const inputClass =
-  'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900 text-gray-900';
+  'w-full rounded-xl border border-white/10 bg-ink-800 px-3 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-violet-500 focus:outline-none';
 
 const emptyForm = { nombre: '', precio: '', descripcion: '', categoryId: '', imageUrl: '' };
 
+type View = 'products' | 'categories';
+
 export default function AdminPage() {
   const router = useRouter();
+  const [view, setView] = useState<View>('products');
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
 
@@ -69,35 +77,10 @@ export default function AdminPage() {
     fetchCategories();
   }, [fetchProducts, fetchCategories]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const path = editingId ? `/products/${editingId}` : '/products';
-    const method = editingId ? 'PUT' : 'POST';
-
-    try {
-      const res = await apiFetch(path, {
-        method,
-        body: JSON.stringify({
-          nombre: formData.nombre,
-          precio: parseFloat(formData.precio),
-          descripcion: formData.descripcion || undefined,
-          categoryId: formData.categoryId ? Number(formData.categoryId) : null,
-          imageUrl: formData.imageUrl || null,
-        }),
-      });
-      const data: ApiResponse<Product | null> = await res.json();
-
-      if (res.ok) {
-        setFormData(emptyForm);
-        setEditingId(null);
-        setMessage({ type: 'ok', text: data.message });
-        fetchProducts();
-      } else {
-        setMessage({ type: 'error', text: data.message });
-      }
-    } catch (error) {
-      console.error('Error:', error);
-    }
+  const openCreate = () => {
+    setFormData(emptyForm);
+    setEditingId(null);
+    setShowForm(true);
   };
 
   const handleEdit = (product: Product) => {
@@ -109,22 +92,51 @@ export default function AdminPage() {
       imageUrl: product.imageUrl || '',
     });
     setEditingId(product.id);
+    setShowForm(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('¿Estás seguro?')) return;
+  const closeForm = () => {
+    setShowForm(false);
+    setFormData(emptyForm);
+    setEditingId(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const path = editingId ? `/products/${editingId}` : '/products';
 
     try {
-      const res = await apiFetch(`/products/${id}`, { method: 'DELETE' });
-      if (res.ok) fetchProducts();
+      const res = await apiFetch(path, {
+        method: editingId ? 'PUT' : 'POST',
+        body: JSON.stringify({
+          nombre: formData.nombre,
+          precio: parseFloat(formData.precio),
+          descripcion: formData.descripcion || undefined,
+          categoryId: formData.categoryId ? Number(formData.categoryId) : null,
+          imageUrl: formData.imageUrl || null,
+        }),
+      });
+      const data: ApiResponse<Product | null> = await res.json();
+      setMessage({ type: res.ok ? 'ok' : 'error', text: data.message });
+      if (res.ok) {
+        closeForm();
+        fetchProducts();
+        fetchCategories();
+      }
     } catch (error) {
       console.error('Error:', error);
     }
   };
 
-  const handleCancel = () => {
-    setFormData(emptyForm);
-    setEditingId(null);
+  const handleDelete = async (id: number) => {
+    if (!confirm('¿Estás seguro de eliminar este producto?')) return;
+    const res = await apiFetch(`/products/${id}`, { method: 'DELETE' });
+    const data: ApiResponse<null> = await res.json();
+    setMessage({ type: res.ok ? 'ok' : 'error', text: data.message });
+    if (res.ok) {
+      fetchProducts();
+      fetchCategories();
+    }
   };
 
   const handleCreateCategory = async (e: React.FormEvent) => {
@@ -145,138 +157,137 @@ export default function AdminPage() {
   const handleDeleteCategory = async (id: number) => {
     if (!confirm('¿Eliminar la categoría? Sus productos quedarán sin categoría.')) return;
     const res = await apiFetch(`/categories/${id}`, { method: 'DELETE' });
+    const data: ApiResponse<null> = await res.json();
+    setMessage({ type: res.ok ? 'ok' : 'error', text: data.message });
     if (res.ok) {
       fetchCategories();
       fetchProducts();
     }
   };
 
-  if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="text-center text-gray-500">Cargando...</div>
-      </div>
-    );
-  }
+  const navItem = (active: boolean) =>
+    `flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+      active ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/30' : 'text-gray-300 hover:bg-white/5'
+    }`;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">
-        Administración de Productos
-      </h1>
-
-      {message && (
-        <div
-          className={`mb-6 rounded-md border px-4 py-3 text-sm ${
-            message.type === 'ok'
-              ? 'bg-green-50 border-green-200 text-green-800'
-              : 'bg-red-50 border-red-200 text-red-700'
-          }`}
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[15rem_1fr] lg:px-8">
+      {/* SIDEBAR */}
+      <aside className="h-fit space-y-1 rounded-2xl border border-white/10 bg-ink-900 p-3 lg:sticky lg:top-24">
+        <p className="px-4 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Admin</p>
+        <button onClick={() => setView('products')} className={navItem(view === 'products')}>
+          <PackageIcon className="h-5 w-5" /> Productos
+        </button>
+        <button
+          onClick={() => {
+            setView('products');
+            openCreate();
+          }}
+          className={navItem(false)}
         >
-          {message.text}
+          <PlusIcon className="h-5 w-5" /> Nuevo producto
+        </button>
+        <button onClick={() => setView('categories')} className={navItem(view === 'categories')}>
+          <TagIcon className="h-5 w-5" /> Categorías
+        </button>
+        <div className="px-2 pt-2">
+          <LogoutButton withLabel />
         </div>
-      )}
+      </aside>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1 space-y-8">
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              {editingId ? 'Editar Producto' : 'Crear Producto'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.nombre}
-                  onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Precio</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={formData.precio}
-                  onChange={(e) => setFormData({ ...formData, precio: e.target.value })}
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
-                <select
-                  value={formData.categoryId}
-                  onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                  className={inputClass}
-                >
-                  <option value="">Sin categoría</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.nombre}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  URL de imagen
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={formData.imageUrl}
-                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className={inputClass}
-                />
-                {formData.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={formData.imageUrl}
-                    alt="Vista previa"
-                    className="mt-2 h-24 w-full object-cover rounded-md bg-gray-100"
-                  />
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
-                <textarea
-                  rows={3}
-                  value={formData.descripcion}
-                  onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="flex-1 bg-gray-900 text-white py-2 rounded-md hover:bg-gray-800 transition-colors"
-                >
-                  {editingId ? 'Actualizar' : 'Crear'}
-                </button>
-                {editingId && (
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors text-gray-600"
-                  >
-                    Cancelar
-                  </button>
-                )}
-              </div>
-            </form>
+      {/* CONTENIDO */}
+      <section>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold text-white">
+              {view === 'products' ? 'Gestión de productos' : 'Gestión de categorías'}
+            </h1>
+            <p className="mt-1 text-gray-400">Administra el catálogo de tu marketplace</p>
           </div>
+          {view === 'products' && (
+            <button
+              onClick={openCreate}
+              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 hover:bg-violet-500 transition-colors"
+            >
+              <PlusIcon className="h-4 w-4" /> Nuevo producto
+            </button>
+          )}
+        </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Categorías</h2>
-            <form onSubmit={handleCreateCategory} className="flex gap-2 mb-4">
+        {message && (
+          <div
+            className={`mb-6 flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+              message.type === 'ok'
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                : 'border-red-500/30 bg-red-500/10 text-red-300'
+            }`}
+          >
+            {message.text}
+            <button onClick={() => setMessage(null)} aria-label="Cerrar">
+              <XIcon className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {view === 'products' ? (
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-ink-900">
+            {loading ? (
+              <p className="py-16 text-center text-gray-500">Cargando...</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-gray-400">
+                  <tr>
+                    <th className="px-5 py-4">#</th>
+                    <th className="px-5 py-4">Imagen</th>
+                    <th className="px-5 py-4">Nombre</th>
+                    <th className="px-5 py-4">Categoría</th>
+                    <th className="px-5 py-4">Precio (S/)</th>
+                    <th className="px-5 py-4 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {products.map((product, index) => (
+                    <tr key={product.id} className="hover:bg-white/[0.03]">
+                      <td className="px-5 py-3 text-gray-400">{index + 1}</td>
+                      <td className="px-5 py-3">
+                        <ProductImage
+                          src={product.imageUrl}
+                          alt={product.nombre}
+                          category={product.category?.nombre}
+                          className="h-12 w-16 rounded-lg"
+                          iconClassName="h-6 w-6"
+                        />
+                      </td>
+                      <td className="px-5 py-3 font-medium text-white">{product.nombre}</td>
+                      <td className="px-5 py-3 text-gray-300">{product.category?.nombre ?? '—'}</td>
+                      <td className="px-5 py-3 text-gray-200">{formatPrice(product.precio).replace('S/ ', '')}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex justify-center gap-2">
+                          <button
+                            onClick={() => handleEdit(product)}
+                            aria-label="Editar"
+                            className="rounded-lg bg-violet-600/20 p-2 text-violet-300 hover:bg-violet-600/40"
+                          >
+                            <PencilIcon className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(product.id)}
+                            aria-label="Eliminar"
+                            className="rounded-lg bg-red-600/80 p-2 text-white hover:bg-red-600"
+                          >
+                            <TrashIcon className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-white/10 bg-ink-900 p-6">
+            <form onSubmit={handleCreateCategory} className="mb-6 flex gap-3">
               <input
                 type="text"
                 placeholder="Nueva categoría"
@@ -286,92 +297,132 @@ export default function AdminPage() {
               />
               <button
                 type="submit"
-                className="px-4 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors"
+                className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white hover:bg-violet-500 transition-colors"
               >
-                Agregar
+                <PlusIcon className="h-4 w-4" /> Agregar
               </button>
             </form>
-            <ul className="divide-y divide-gray-200">
+            <ul className="divide-y divide-white/5">
               {categories.map((category) => (
-                <li key={category.id} className="flex justify-between py-2 text-sm text-gray-900">
-                  {category.nombre}
+                <li key={category.id} className="flex items-center justify-between py-3">
+                  <span className="text-white">
+                    {category.nombre}
+                    <span className="ml-2 text-xs text-gray-500">({category.productCount ?? 0} productos)</span>
+                  </span>
                   <button
                     onClick={() => handleDeleteCategory(category.id)}
-                    className="text-red-600 hover:text-red-800"
+                    aria-label="Eliminar categoría"
+                    className="rounded-lg bg-red-600/80 p-2 text-white hover:bg-red-600"
                   >
-                    Eliminar
+                    <TrashIcon className="h-4 w-4" />
                   </button>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
+        )}
+      </section>
 
-        <div className="lg:col-span-2">
-          <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                    Imagen
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                    Nombre
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                    Categoría
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                    Precio
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                    Acciones
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {products.map((product) => (
-                  <tr key={product.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-3">
-                      {product.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={product.imageUrl}
-                          alt={product.nombre}
-                          className="h-10 w-14 object-cover rounded bg-gray-100"
-                        />
-                      ) : (
-                        <div className="h-10 w-14 rounded bg-gray-100" />
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{product.nombre}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      {product.category?.nombre ?? '—'}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">
-                      S/ {Number(product.precio).toFixed(2)}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-right whitespace-nowrap">
-                      <button
-                        onClick={() => handleEdit(product)}
-                        className="text-gray-600 hover:text-gray-900 mr-4"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={() => handleDelete(product.id)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        Eliminar
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* MODAL CREAR / EDITAR */}
+      {showForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-ink-900 p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white">{editingId ? 'Editar producto' : 'Nuevo producto'}</h2>
+              <button onClick={closeForm} aria-label="Cerrar" className="text-gray-400 hover:text-white">
+                <XIcon className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-300">Nombre</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.nombre}
+                  onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-300">Precio (S/)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    value={formData.precio}
+                    onChange={(e) => setFormData({ ...formData, precio: e.target.value })}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-300">Categoría</label>
+                  <select
+                    value={formData.categoryId}
+                    onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">Sin categoría</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-300">URL de imagen</label>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={formData.imageUrl}
+                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                  className={inputClass}
+                />
+                {formData.imageUrl && (
+                  <ProductImage
+                    src={formData.imageUrl}
+                    alt="Vista previa"
+                    className="mt-3 h-32 w-full rounded-xl"
+                    iconClassName="h-10 w-10"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-300">Descripción</label>
+                <textarea
+                  rows={3}
+                  value={formData.descripcion}
+                  onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="submit"
+                  className="flex-1 rounded-xl bg-violet-600 py-2.5 font-semibold text-white hover:bg-violet-500 transition-colors"
+                >
+                  {editingId ? 'Actualizar' : 'Crear'}
+                </button>
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  className="rounded-xl border border-white/15 px-5 py-2.5 text-gray-300 hover:bg-white/5 transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
