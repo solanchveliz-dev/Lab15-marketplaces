@@ -11,7 +11,7 @@ import LogoutButton from '@/components/LogoutButton';
 import { PackageIcon, PencilIcon, PlusIcon, TagIcon, TrashIcon, XIcon } from '@/components/Icons';
 
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-ink-800 px-3 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-violet-500 focus:outline-none';
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none';
 
 const emptyForm = { nombre: '', precio: '', descripcion: '', categoryId: '', imageUrl: '' };
 
@@ -167,14 +167,14 @@ export default function AdminPage() {
 
   const navItem = (active: boolean) =>
     `flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-      active ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/30' : 'text-gray-300 hover:bg-white/5'
+      active ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30' : 'text-slate-600 hover:bg-slate-100'
     }`;
 
   return (
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[15rem_1fr] lg:px-8">
       {/* SIDEBAR */}
-      <aside className="h-fit space-y-1 rounded-2xl border border-white/10 bg-ink-900 p-3 lg:sticky lg:top-24">
-        <p className="px-4 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Admin</p>
+      <aside className="h-fit space-y-1 rounded-2xl border border-slate-200 bg-white p-3 lg:sticky lg:top-48">
+        <p className="px-4 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Admin</p>
         <button onClick={() => setView('products')} className={navItem(view === 'products')}>
           <PackageIcon className="h-5 w-5" /> Productos
         </button>
@@ -199,15 +199,15 @@ export default function AdminPage() {
       <section>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-white">
+            <h1 className="text-3xl font-extrabold text-slate-900">
               {view === 'products' ? 'Gestión de productos' : 'Gestión de categorías'}
             </h1>
-            <p className="mt-1 text-gray-400">Administra el catálogo de tu marketplace</p>
+            <p className="mt-1 text-slate-500">Administra el catálogo de tu marketplace</p>
           </div>
           {view === 'products' && (
             <button
               onClick={openCreate}
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 hover:bg-violet-500 transition-colors"
+              className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-600/30 hover:bg-brand-700 transition-colors"
             >
               <PlusIcon className="h-4 w-4" /> Nuevo producto
             </button>
@@ -218,8 +218,8 @@ export default function AdminPage() {
           <div
             className={`mb-6 flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
               message.type === 'ok'
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-red-500/30 bg-red-500/10 text-red-300'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-red-200 bg-red-50 text-red-700'
             }`}
           >
             {message.text}
@@ -230,12 +230,12 @@ export default function AdminPage() {
         )}
 
         {view === 'products' ? (
-          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-ink-900">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             {loading ? (
-              <p className="py-16 text-center text-gray-500">Cargando...</p>
+              <p className="py-16 text-center text-slate-500">Cargando...</p>
             ) : (
               <table className="w-full text-sm">
-                <thead className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-gray-400">
+                <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-5 py-4">#</th>
                     <th className="px-5 py-4">Imagen</th>
@@ -245,10 +245,10 @@ export default function AdminPage() {
                     <th className="px-5 py-4 text-center">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-slate-100">
                   {products.map((product, index) => (
-                    <tr key={product.id} className="hover:bg-white/[0.03]">
-                      <td className="px-5 py-3 text-gray-400">{index + 1}</td>
+                    <tr key={product.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3 text-slate-400">{index + 1}</td>
                       <td className="px-5 py-3">
                         <ProductImage
                           src={product.imageUrl}
@@ -258,15 +258,15 @@ export default function AdminPage() {
                           iconClassName="h-6 w-6"
                         />
                       </td>
-                      <td className="px-5 py-3 font-medium text-white">{product.nombre}</td>
-                      <td className="px-5 py-3 text-gray-300">{product.category?.nombre ?? '—'}</td>
-                      <td className="px-5 py-3 text-gray-200">{formatPrice(product.precio).replace('S/ ', '')}</td>
+                      <td className="px-5 py-3 font-medium text-slate-900">{product.nombre}</td>
+                      <td className="px-5 py-3 text-slate-600">{product.category?.nombre ?? '—'}</td>
+                      <td className="px-5 py-3 text-slate-700">{formatPrice(product.precio).replace('S/ ', '')}</td>
                       <td className="px-5 py-3">
                         <div className="flex justify-center gap-2">
                           <button
                             onClick={() => handleEdit(product)}
                             aria-label="Editar"
-                            className="rounded-lg bg-violet-600/20 p-2 text-violet-300 hover:bg-violet-600/40"
+                            className="rounded-lg bg-brand-50 p-2 text-brand-600 hover:bg-brand-100"
                           >
                             <PencilIcon className="h-4 w-4" />
                           </button>
@@ -286,7 +286,7 @@ export default function AdminPage() {
             )}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/10 bg-ink-900 p-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
             <form onSubmit={handleCreateCategory} className="mb-6 flex gap-3">
               <input
                 type="text"
@@ -297,17 +297,17 @@ export default function AdminPage() {
               />
               <button
                 type="submit"
-                className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white hover:bg-violet-500 transition-colors"
+                className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
               >
                 <PlusIcon className="h-4 w-4" /> Agregar
               </button>
             </form>
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-slate-100">
               {categories.map((category) => (
                 <li key={category.id} className="flex items-center justify-between py-3">
-                  <span className="text-white">
+                  <span className="text-slate-900">
                     {category.nombre}
-                    <span className="ml-2 text-xs text-gray-500">({category.productCount ?? 0} productos)</span>
+                    <span className="ml-2 text-xs text-slate-400">({category.productCount ?? 0} productos)</span>
                   </span>
                   <button
                     onClick={() => handleDeleteCategory(category.id)}
@@ -325,18 +325,18 @@ export default function AdminPage() {
 
       {/* MODAL CREAR / EDITAR */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-ink-900 p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">{editingId ? 'Editar producto' : 'Nuevo producto'}</h2>
-              <button onClick={closeForm} aria-label="Cerrar" className="text-gray-400 hover:text-white">
+              <h2 className="text-xl font-bold text-slate-900">{editingId ? 'Editar producto' : 'Nuevo producto'}</h2>
+              <button onClick={closeForm} aria-label="Cerrar" className="text-slate-400 hover:text-slate-700">
                 <XIcon className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-300">Nombre</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Nombre</label>
                 <input
                   type="text"
                   required
@@ -348,7 +348,7 @@ export default function AdminPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-300">Precio (S/)</label>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">Precio (S/)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -359,7 +359,7 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-300">Categoría</label>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">Categoría</label>
                   <select
                     value={formData.categoryId}
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
@@ -376,7 +376,7 @@ export default function AdminPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-300">URL de imagen</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700">URL de imagen</label>
                 <input
                   type="url"
                   placeholder="https://..."
@@ -395,7 +395,7 @@ export default function AdminPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-300">Descripción</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Descripción</label>
                 <textarea
                   rows={3}
                   value={formData.descripcion}
@@ -407,14 +407,14 @@ export default function AdminPage() {
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 rounded-xl bg-violet-600 py-2.5 font-semibold text-white hover:bg-violet-500 transition-colors"
+                  className="flex-1 rounded-xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 transition-colors"
                 >
                   {editingId ? 'Actualizar' : 'Crear'}
                 </button>
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="rounded-xl border border-white/15 px-5 py-2.5 text-gray-300 hover:bg-white/5 transition-colors"
+                  className="rounded-xl border border-slate-300 px-5 py-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                   Cancelar
                 </button>

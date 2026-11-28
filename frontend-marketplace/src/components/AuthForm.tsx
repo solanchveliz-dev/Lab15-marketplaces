@@ -17,14 +17,14 @@ interface Props {
 
 function Field({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-gray-400 focus-within:border-violet-500">
+    <label className="flex items-center gap-3 rounded-xl border border-slate-300 px-4 py-3 text-slate-400 focus-within:border-brand-500">
       {icon}
       {children}
     </label>
   );
 }
 
-const inputClass = 'w-full bg-transparent text-sm text-white placeholder:text-gray-500 focus:outline-none';
+const inputClass = 'w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none';
 
 export default function AuthForm({ mode, from }: Props) {
   const router = useRouter();
@@ -53,7 +53,7 @@ export default function AuthForm({ mode, from }: Props) {
       }
 
       setSession(data.data.token);
-      const fallback = data.data.user.role === 'ADMIN' ? '/admin' : '/products';
+      const fallback = data.data.user.role === 'ADMIN' ? '/admin' : '/';
       router.replace(from && from.startsWith('/') ? from : fallback);
       router.refresh();
     } catch (err) {
@@ -68,25 +68,25 @@ export default function AuthForm({ mode, from }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <div className="grid overflow-hidden rounded-3xl border border-white/10 bg-ink-900 shadow-2xl shadow-violet-950/50 md:grid-cols-2">
+      <div className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200 md:grid-cols-2">
         {/* Panel decorativo */}
-        <div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-violet-800/60 via-ink-800 to-ink-950 md:flex">
-          <div className="absolute h-72 w-72 rounded-full bg-violet-600/40 blur-3xl" />
-          <PanelIcon className="relative h-40 w-40 text-violet-200 drop-shadow-[0_0_30px_rgba(167,139,250,0.8)]" />
+        <div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-night-900 via-night-800 to-indigo-950 md:flex">
+          <div className="absolute h-72 w-72 rounded-full bg-brand-600/40 blur-3xl" />
+          <PanelIcon className="relative h-40 w-40 text-blue-200 drop-shadow-[0_0_30px_rgba(96,165,250,0.8)]" />
         </div>
 
         {/* Formulario */}
         <div className="p-8 sm:p-12">
           <Logo />
-          <h1 className="mt-8 text-3xl font-extrabold text-white">
+          <h1 className="mt-8 text-3xl font-extrabold text-slate-900">
             {isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
           </h1>
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="mt-1 text-sm text-slate-500">
             {isLogin ? 'Accede a tu cuenta y continúa' : 'Únete a TechMarket y compra tus productos favoritos'}
           </p>
 
           {error && (
-            <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
             </div>
           )}
@@ -128,7 +128,7 @@ export default function AuthForm({ mode, from }: Props) {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                className="text-gray-400 hover:text-white"
+                className="text-slate-400 hover:text-slate-700"
               >
                 {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
               </button>
@@ -137,15 +137,15 @@ export default function AuthForm({ mode, from }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-violet-600 py-3 font-semibold text-white shadow-lg shadow-violet-600/30 hover:bg-violet-500 transition-colors disabled:opacity-60"
+              className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-700 transition-colors disabled:opacity-60"
             >
               {loading ? 'Procesando...' : isLogin ? 'Iniciar sesión' : 'Registrarme'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-400">
+          <p className="mt-6 text-center text-sm text-slate-500">
             {isLogin ? '¿No tienes una cuenta? ' : '¿Ya tienes una cuenta? '}
-            <Link href={isLogin ? '/register' : '/login'} className="font-semibold text-violet-400 hover:text-violet-300">
+            <Link href={isLogin ? '/register' : '/login'} className="font-semibold text-brand-600 hover:text-brand-700">
               {isLogin ? 'Regístrate' : 'Inicia sesión'}
             </Link>
           </p>

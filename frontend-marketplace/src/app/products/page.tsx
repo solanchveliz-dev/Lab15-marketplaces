@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import type { Category, Product, ApiResponse } from '@/types/product';
-import { API_URL, authHeaders } from '@/lib/api';
 import { getServerSession } from '@/lib/server-session';
+import { getCategories } from '@/lib/categories';
+import { getProducts } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import SortSelect from '@/components/SortSelect';
-import { FilterIcon } from '@/components/Icons';
+import { ChevronRightIcon, FilterIcon } from '@/components/Icons';
 
 type Search = {
   category?: string | string[];
@@ -13,33 +13,6 @@ type Search = {
   max?: string;
   sort?: string;
 };
-
-async function getProducts(token: string | null, query: string): Promise<Product[]> {
-  try {
-    const res = await fetch(`${API_URL}/products?${query}`, {
-      cache: 'no-store',
-      headers: authHeaders(token),
-    });
-    if (!res.ok) return [];
-    const data: ApiResponse<Product[]> = await res.json();
-    return data.success ? data.data : [];
-  } catch (error) {
-    console.error('Error fetching products:', error);
-    return [];
-  }
-}
-
-async function getCategories(): Promise<Category[]> {
-  try {
-    const res = await fetch(`${API_URL}/categories`, { cache: 'no-store' });
-    if (!res.ok) return [];
-    const data: ApiResponse<Category[]> = await res.json();
-    return data.success ? data.data : [];
-  } catch (error) {
-    console.error('Error fetching categories:', error);
-    return [];
-  }
-}
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
@@ -56,89 +29,86 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   query.set('sort', sort);
 
   const { token } = await getServerSession();
-  const [products, categories] = await Promise.all([
-    getProducts(token, query.toString()),
-    getCategories(),
-  ]);
+  const [products, categories] = await Promise.all([getProducts(token, query.toString()), getCategories()]);
 
   const inputClass =
-    'w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-violet-500 focus:outline-none';
+    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none';
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-4xl font-extrabold text-white">Productos</h1>
-      <p className="mt-1 text-gray-400">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav className="mb-4 flex items-center gap-2 text-sm text-slate-500">
+        <Link href="/" className="hover:text-brand-600">Inicio</Link>
+        <ChevronRightIcon className="h-4 w-4" />
+        <span className="text-slate-900">Productos</span>
+      </nav>
+      <h1 className="text-3xl font-extrabold text-slate-900">Productos</h1>
+      <p className="mt-1 text-slate-500">
         {params.q ? (
-          <>
-            Resultados para <span className="text-violet-300">&quot;{params.q}&quot;</span>
-          </>
+          <>Resultados para <span className="font-semibold text-brand-600">&quot;{params.q}&quot;</span></>
         ) : (
           'Encuentra lo último en tecnología'
         )}
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[16rem_1fr]">
-        {/* FILTROS */}
         <aside>
-          <form action="/products" className="rounded-2xl border border-white/10 bg-ink-900 p-5 lg:sticky lg:top-24">
-            <h2 className="text-lg font-bold text-white">Filtros</h2>
+          <form action="/products" className="rounded-2xl border border-slate-200 bg-white p-5 lg:sticky lg:top-48">
+            <h2 className="text-lg font-bold text-slate-900">Filtros</h2>
             {params.q && <input type="hidden" name="q" value={params.q} />}
             <input type="hidden" name="sort" value={sort} />
 
-            <h3 className="mt-5 mb-3 text-sm font-semibold text-gray-300">Categorías</h3>
+            <h3 className="mb-3 mt-5 text-sm font-semibold text-slate-700">Categorías</h3>
             <div className="space-y-2.5">
               {categories.map((category) => (
-                <label key={category.id} className="flex cursor-pointer items-center gap-3 text-sm text-gray-300 hover:text-white">
+                <label key={category.id} className="flex cursor-pointer items-center gap-3 text-sm text-slate-600 hover:text-slate-900">
                   <input
                     type="checkbox"
                     name="category"
                     value={category.id}
                     defaultChecked={selected.includes(String(category.id))}
-                    className="h-4 w-4 accent-violet-500"
+                    className="h-4 w-4 accent-brand-600"
                   />
                   {category.nombre}
                   {typeof category.productCount === 'number' && (
-                    <span className="ml-auto text-xs text-gray-500">({category.productCount})</span>
+                    <span className="ml-auto text-xs text-slate-400">({category.productCount})</span>
                   )}
                 </label>
               ))}
             </div>
 
-            <h3 className="mt-6 mb-3 text-sm font-semibold text-gray-300">Rango de precio (S/)</h3>
+            <h3 className="mb-3 mt-6 text-sm font-semibold text-slate-700">Rango de precio (S/)</h3>
             <div className="flex items-center gap-2">
               <input type="number" name="min" min={0} placeholder="Mín." defaultValue={params.min} className={inputClass} />
-              <span className="text-gray-500">–</span>
+              <span className="text-slate-400">–</span>
               <input type="number" name="max" min={0} placeholder="Máx." defaultValue={params.max} className={inputClass} />
             </div>
 
             <button
               type="submit"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 transition-colors"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
             >
-              <FilterIcon className="h-4 w-4" />
-              Aplicar filtros
+              <FilterIcon className="h-4 w-4" /> Aplicar filtros
             </button>
-            <Link href="/products" className="mt-3 block text-center text-sm text-gray-400 hover:text-white">
+            <Link href="/products" className="mt-3 block text-center text-sm text-slate-500 hover:text-brand-600">
               Limpiar filtros
             </Link>
           </form>
         </aside>
 
-        {/* LISTADO */}
         <section>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-slate-500">
               {products.length} {products.length === 1 ? 'producto encontrado' : 'productos encontrados'}
             </p>
             <SortSelect value={sort} params={params} />
           </div>
 
           {products.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-ink-900 py-16 text-center text-gray-500">
+            <div className="rounded-2xl border border-slate-200 py-16 text-center text-slate-500">
               No hay productos que coincidan con los filtros
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
