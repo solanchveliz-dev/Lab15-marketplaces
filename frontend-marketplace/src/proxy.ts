@@ -4,23 +4,24 @@ import { TOKEN_COOKIE } from '@/lib/api';
 import type { Role } from '@/types/auth';
 
 // Matriz de acceso por rol
-//  CUSTOMER -> "/", "/products/[id]"
-//  ADMIN    -> "/", "/products/[id]", "/admin"
+//  Público  -> "/" (landing), "/login", "/register"
+//  CUSTOMER -> "/", "/products", "/products/[id]", "/cart"
+//  ADMIN    -> "/", "/products", "/products/[id]", "/cart", "/admin"
 const ROUTE_RULES: { match: (path: string) => boolean; roles: Role[] }[] = [
   { match: (p) => p.startsWith('/admin'), roles: ['ADMIN'] },
-  { match: (p) => p.startsWith('/products/'), roles: ['CUSTOMER', 'ADMIN'] },
-  { match: (p) => p === '/', roles: ['CUSTOMER', 'ADMIN'] },
+  { match: (p) => p === '/products' || p.startsWith('/products/'), roles: ['CUSTOMER', 'ADMIN'] },
+  { match: (p) => p === '/cart', roles: ['CUSTOMER', 'ADMIN'] },
 ];
 
 const AUTH_PAGES = ['/login', '/register'];
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const user = decodeToken(request.cookies.get(TOKEN_COOKIE)?.value);
 
-  // Usuario con sesión que entra a login/registro -> al inicio
+  // Usuario con sesión que entra a login/registro -> catálogo
   if (AUTH_PAGES.includes(pathname)) {
-    return user ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
+    return user ? NextResponse.redirect(new URL('/products', request.url)) : NextResponse.next();
   }
 
   const rule = ROUTE_RULES.find((r) => r.match(pathname));
@@ -29,7 +30,7 @@ export function proxy(request: NextRequest) {
   // Sin sesión -> login (recordando a dónde quería ir)
   if (!user) {
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('from', pathname);
+    loginUrl.searchParams.set('from', pathname + search);
     const response = NextResponse.redirect(loginUrl);
     response.cookies.delete(TOKEN_COOKIE);
     return response;
@@ -44,5 +45,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/products/:path*', '/admin/:path*', '/login', '/register'],
+  matcher: ['/', '/products/:path*', '/cart', '/admin/:path*', '/login', '/register'],
 };
