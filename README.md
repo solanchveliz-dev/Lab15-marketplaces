@@ -7,4 +7,5 @@ Mini Marketplace fullstack — Laboratorio 15 (Desarrollo de Aplicaciones Web Av
 
 Tag `laboratorio` = fin del laboratorio. Rama `main` = laboratorio + tarea (auth/roles, categorías, imágenes, CORS, despliegue).
 
-Ver `LEEME-GUIA-LAB15.md` para pasos, capturas y despliegue (Render: Root Directory `backend-marketplace`; Vercel: Root Directory `frontend-marketplace`).
+- `LEEME-GUIA-LAB15.md` → pasos y capturas del laboratorio
+- `ENTREGA-TAREA.md` → requerimientos de la tarea, despliegue (Render + Vercel), CORS, capturas, credenciales y conclusiones

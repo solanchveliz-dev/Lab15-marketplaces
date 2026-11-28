@@ -1,6 +1,6 @@
 # frontend-marketplace
 
-Frontend del **Mini Marketplace TechMarket** (Laboratorio 15 + Tarea) — Next.js 16, TypeScript, Tailwind CSS, App Router. Tema oscuro, catálogo con filtros, carrito local y panel de administración.
+Frontend del **Mini Marketplace TechMarket** (Laboratorio 15 + Tarea) — Next.js 16, TypeScript, Tailwind CSS, App Router. Tema claro, filtro por categorías, catálogo con filtros, carrito local y panel de administración.
 
 ## Ejecutar en local
 
@@ -16,12 +16,11 @@ Requiere el backend (`backend-marketplace`) corriendo.
 
 | Rol | Páginas |
 |---|---|
-| Público | / (landing), /login, /register |
-| CUSTOMER | /, /products, /products/[id], /cart |
-| ADMIN | /, /products, /products/[id], /cart, /admin |
+| CUSTOMER | /, /products/[id] (y complementarias /products, /cart) |
+| ADMIN | /, /products/[id], /admin (y complementarias /products, /cart) |
 
-- Sin sesión → redirige a `/login?from=...`
-- CUSTOMER que entra a `/admin` → redirige a `/?denied=1`
+- Sin sesión → redirige a `/login`
+- CUSTOMER que entra a `/admin` → redirige a `/?denied=1` (aviso de permisos)
 
 El JWT del backend se guarda en la cookie `token`; el proxy lo lee para validar el rol y
 todas las peticiones al backend envían `Authorization: Bearer <token>`.

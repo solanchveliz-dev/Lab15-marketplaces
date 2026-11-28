@@ -77,16 +77,18 @@ git checkout laboratorio      # desde la raíz del repo
 
 ---
 
-## PARTE B – TAREA (versión final, diseño TechMarket)
+## PARTE B – TAREA
+
+Todo lo de la tarea (cumplimiento de cada requerimiento, despliegue en Render y Vercel,
+CORS, lista de capturas, datos para el informe y conclusiones) está en **`ENTREGA-TAREA.md`**.
 
 ```bash
 git checkout main
-cd backend-marketplace && npm install
-cd ../frontend-marketplace && npm install
+cd backend-marketplace && npm install && npm run dev
+cd frontend-marketplace && npm install && npm run dev
 ```
 
-Base de datos: **MySQL en Aiven** (Railway quedó bloqueado por el plan gratuito).
-En el `.env` del backend deben estar además:
+En el `.env` del backend agregar:
 
 ```
 DB_SSL=true
@@ -97,51 +99,8 @@ FRONTEND_URL=http://localhost:3000
 
 > En la red de Tecsup el puerto de Aiven está bloqueado: usar datos del celular u otra red.
 
-Al arrancar, el backend crea las tablas `roles`, `users`, `categories`, las columnas
-`categoryId` e `imageUrl` en `products`, 6 categorías y estos usuarios:
-
-| Rol | Email | Contraseña |
-|---|---|---|
-| ADMIN | admin@marketplace.com | Admin123* |
-| CUSTOMER | cliente@marketplace.com | Cliente123* |
-
-### Capturas de la tarea
-- **Figura 19.** Backend de la tarea ejecutándose (`npm run dev`) – datos iniciales verificados
-- **Figura 20.** Landing pública de TechMarket (hero, beneficios y categorías)
-- **Figura 21.** Página de registro de usuario (/register)
-- **Figura 22.** Página de inicio de sesión (/login)
-- **Figura 23.** Catálogo como CUSTOMER (/products) con filtros por categoría, precio y orden
-- **Figura 24.** Filtro aplicado por una categoría (ej. Audio)
-- **Figura 25.** Detalle de producto con imagen, categoría y agregar al carrito
-- **Figura 26.** Carrito de compras
-- **Figura 27.** CUSTOMER intentando entrar a /admin → redirigido con aviso "No tienes permisos"
-- **Figura 28.** Usuario sin sesión que entra a /products → redirigido al login
-- **Figura 29.** Panel /admin como ADMIN (sidebar y tabla de productos)
-- **Figura 30.** Modal "Nuevo producto" con categoría y URL de imagen
-- **Figura 31.** Gestión de categorías en el panel admin
-- **Figura 32.** Postman: endpoint protegido sin token (401) y POST con token de CUSTOMER (403)
-- **Figura 33.** Backend desplegado en Render (estado *Live*) y variables de entorno
-- **Figura 34.** Frontend desplegado en Vercel
-- **Figura 35.** Aplicación funcionando en producción (dominio vercel.app)
-
-### Despliegue
-**Render (backend):** New → Web Service → repo `Lab15-marketplaces` → **Root Directory `backend-marketplace`** →
-Build `npm install`, Start `npm start`.
-Variables: `DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD DB_SSL=true JWT_SECRET JWT_EXPIRES_IN=1d FRONTEND_URL`.
-
-**Vercel (frontend):** Add New → Project → repo `Lab15-marketplaces` → **Root Directory `frontend-marketplace`** →
-variable `NEXT_PUBLIC_API_URL=https://TU-BACKEND.onrender.com/api` → Deploy.
-
-**CORS:** copia el dominio `https://TU-APP.vercel.app` (sin `/` final) en `FRONTEND_URL` de Render y
-haz *Manual Deploy* del backend.
-
-> Render gratis "duerme" el servicio: la primera carga puede tardar ~50 s.
-
 ---
 
-## Conclusiones (sugeridas, adáptalas con tu experiencia)
-1. Separar backend (Express + Sequelize) y frontend (Next.js) permitió desarrollar, probar y desplegar cada capa de forma independiente, comunicándolas solo mediante una API REST con un formato de respuesta uniforme (`success`, `message`, `data`).
-2. El ORM Sequelize con `sync({ alter: true })` simplificó la creación y evolución de tablas (products, users, roles, categories), aunque en producción conviene reemplazarlo por migraciones para tener control de los cambios.
-3. La seguridad debe validarse en el backend: el proxy/middleware de Next.js mejora la experiencia redirigiendo según el rol, pero quien realmente protege los datos es el JWT verificado en cada endpoint con `verifyToken` y `authorizeRoles`.
-4. Se presentaron problemas de infraestructura: Railway bloqueó la cuenta gratuita y la red del instituto bloqueaba el puerto de MySQL (ETIMEDOUT). Se resolvió migrando la base a Aiven con conexión SSL (`DB_SSL`) y probando desde otra red; además, CORS se configuró permitiendo solo el dominio de Vercel en `FRONTEND_URL`.
-5. Trabajar con commits progresivos y un tag `laboratorio` facilitó volver a una versión estable y documentar la evolución del proyecto; como mejora quedaría agregar paginación, subida real de imágenes y pruebas automatizadas.
+## Conclusiones
+
+Ver `ENTREGA-TAREA.md`.
