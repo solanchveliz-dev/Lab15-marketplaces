@@ -1,25 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '@/lib/api';
 import { setSession } from '@/lib/session';
 import type { ApiResponse } from '@/types/product';
 import type { AuthData } from '@/types/auth';
+import Logo from '@/components/Logo';
+import { BagIcon, EyeIcon, EyeOffIcon, HeadphonesIcon, LockIcon, MailIcon, UserIcon } from '@/components/Icons';
 
 interface Props {
   mode: 'login' | 'register';
   from?: string;
 }
 
-const inputClass =
-  'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900 text-gray-900';
+function Field({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-gray-400 focus-within:border-violet-500">
+      {icon}
+      {children}
+    </label>
+  );
+}
+
+const inputClass = 'w-full bg-transparent text-sm text-white placeholder:text-gray-500 focus:outline-none';
 
 export default function AuthForm({ mode, from }: Props) {
   const router = useRouter();
   const isLogin = mode === 'login';
   const [form, setForm] = useState({ nombre: '', email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -32,9 +43,7 @@ export default function AuthForm({ mode, from }: Props) {
       const res = await fetch(`${API_URL}/auth/${isLogin ? 'login' : 'register'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          isLogin ? { email: form.email, password: form.password } : form
-        ),
+        body: JSON.stringify(isLogin ? { email: form.email, password: form.password } : form),
       });
       const data: ApiResponse<AuthData | null> = await res.json();
 
@@ -44,7 +53,7 @@ export default function AuthForm({ mode, from }: Props) {
       }
 
       setSession(data.data.token);
-      const fallback = data.data.user.role === 'ADMIN' ? '/admin' : '/';
+      const fallback = data.data.user.role === 'ADMIN' ? '/admin' : '/products';
       router.replace(from && from.startsWith('/') ? from : fallback);
       router.refresh();
     } catch (err) {
@@ -55,76 +64,92 @@ export default function AuthForm({ mode, from }: Props) {
     }
   };
 
+  const PanelIcon = isLogin ? HeadphonesIcon : BagIcon;
+
   return (
-    <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-white border border-gray-200 rounded-lg p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">
-          {isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
-        </h1>
-        <p className="text-sm text-gray-500 mb-6">
-          {isLogin
-            ? 'Ingresa con tu cuenta para ver los productos'
-            : 'Regístrate como cliente de ProductStore'}
-        </p>
+    <div className="mx-auto max-w-5xl px-4 py-12">
+      <div className="grid overflow-hidden rounded-3xl border border-white/10 bg-ink-900 shadow-2xl shadow-violet-950/50 md:grid-cols-2">
+        {/* Panel decorativo */}
+        <div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-violet-800/60 via-ink-800 to-ink-950 md:flex">
+          <div className="absolute h-72 w-72 rounded-full bg-violet-600/40 blur-3xl" />
+          <PanelIcon className="relative h-40 w-40 text-violet-200 drop-shadow-[0_0_30px_rgba(167,139,250,0.8)]" />
+        </div>
 
-        {error && (
-          <div className="mb-4 rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        {/* Formulario */}
+        <div className="p-8 sm:p-12">
+          <Logo />
+          <h1 className="mt-8 text-3xl font-extrabold text-white">
+            {isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
+          </h1>
+          <p className="mt-1 text-sm text-gray-400">
+            {isLogin ? 'Accede a tu cuenta y continúa' : 'Únete a TechMarket y compra tus productos favoritos'}
+          </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
-              <input
-                type="text"
-                required
-                value={form.nombre}
-                onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-                className={inputClass}
-              />
+          {error && (
+            <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              {error}
             </div>
           )}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className={inputClass}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gray-900 text-white py-2 rounded-md hover:bg-gray-800 transition-colors disabled:opacity-60"
-          >
-            {loading ? 'Procesando...' : isLogin ? 'Ingresar' : 'Registrarme'}
-          </button>
-        </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
-          {isLogin ? '¿No tienes cuenta? ' : '¿Ya tienes cuenta? '}
-          <Link
-            href={isLogin ? '/register' : '/login'}
-            className="font-medium text-gray-900 underline"
-          >
-            {isLogin ? 'Regístrate' : 'Inicia sesión'}
-          </Link>
-        </p>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {!isLogin && (
+              <Field icon={<UserIcon className="h-4 w-4" />}>
+                <input
+                  type="text"
+                  required
+                  placeholder="Nombre completo"
+                  value={form.nombre}
+                  onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            )}
+            <Field icon={<MailIcon className="h-4 w-4" />}>
+              <input
+                type="email"
+                required
+                placeholder="Correo electrónico"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={inputClass}
+              />
+            </Field>
+            <Field icon={<LockIcon className="h-4 w-4" />}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                placeholder="Contraseña"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                className="text-gray-400 hover:text-white"
+              >
+                {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+              </button>
+            </Field>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-violet-600 py-3 font-semibold text-white shadow-lg shadow-violet-600/30 hover:bg-violet-500 transition-colors disabled:opacity-60"
+            >
+              {loading ? 'Procesando...' : isLogin ? 'Iniciar sesión' : 'Registrarme'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-gray-400">
+            {isLogin ? '¿No tienes una cuenta? ' : '¿Ya tienes una cuenta? '}
+            <Link href={isLogin ? '/register' : '/login'} className="font-semibold text-violet-400 hover:text-violet-300">
+              {isLogin ? 'Regístrate' : 'Inicia sesión'}
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
