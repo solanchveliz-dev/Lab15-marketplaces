@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { Role, User, Category, Product } = require('../models');
+const { imageFor } = require('./productImages');
 
 const CATEGORIES = [
   { nombre: 'Laptops', descripcion: 'Portátiles para estudio, trabajo y gaming' },
@@ -20,7 +21,7 @@ const KEYWORDS = [
   ['Accesorios', /mouse|monitor|webcam|ssd|disco|teclado|cable|hub/i]
 ];
 
-// Placeholders antiguos (tema oscuro) que se reemplazan por el ícono de la categoría en la UI
+// Placeholders antiguos que se reemplazan por la imagen real del producto
 const OLD_PLACEHOLDER = 'placehold.co/';
 
 const PRODUCTS = [
@@ -86,17 +87,21 @@ const seedInitialData = async () => {
         precio,
         descripcion,
         categoryId: categoryFor(nombre, ids),
-        imageUrl: null
+        imageUrl: imageFor(nombre)
       });
     }
   }
 
-  // Completa la categoría de productos antiguos (p. ej. los del laboratorio)
+  // Completa categoría e imagen real de productos antiguos (p. ej. los del laboratorio)
   const products = await Product.findAll();
   for (const product of products) {
     const changes = {};
     if (!product.categoryId) changes.categoryId = categoryFor(product.nombre, ids);
-    if (product.imageUrl && product.imageUrl.includes(OLD_PLACEHOLDER)) changes.imageUrl = null;
+    if (!product.imageUrl || product.imageUrl.includes(OLD_PLACEHOLDER)) {
+      const url = imageFor(product.nombre);
+      if (url) changes.imageUrl = url;
+      else if (product.imageUrl) changes.imageUrl = null;
+    }
     if (Object.keys(changes).length) await product.update(changes);
   }
 
