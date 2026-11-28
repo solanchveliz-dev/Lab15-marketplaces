@@ -1,6 +1,6 @@
 # frontend-marketplace
 
-Frontend del **Mini Marketplace** (Laboratorio 15 + Tarea) — Next.js 16, TypeScript, Tailwind CSS, App Router.
+Frontend del **Mini Marketplace TechMarket** (Laboratorio 15 + Tarea) — Next.js 16, TypeScript, Tailwind CSS, App Router. Tema oscuro, catálogo con filtros, carrito local y panel de administración.
 
 ## Ejecutar en local
 
@@ -16,9 +16,9 @@ Requiere el backend (`backend-marketplace`) corriendo.
 
 | Rol | Páginas |
 |---|---|
-| Sin sesión | /login, /register |
-| CUSTOMER | /, /products/[id] |
-| ADMIN | /, /products/[id], /admin |
+| Público | / (landing), /login, /register |
+| CUSTOMER | /, /products, /products/[id], /cart |
+| ADMIN | /, /products, /products/[id], /cart, /admin |
 
 - Sin sesión → redirige a `/login?from=...`
 - CUSTOMER que entra a `/admin` → redirige a `/?denied=1`
