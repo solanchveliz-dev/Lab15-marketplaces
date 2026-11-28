@@ -1,11 +1,41 @@
 # frontend-marketplace
 
-Frontend (Next.js + TypeScript + Tailwind) del Mini Marketplace — Laboratorio 15.
+Frontend del **Mini Marketplace** (Laboratorio 15 + Tarea) — Next.js 16, TypeScript, Tailwind CSS, App Router.
+
+## Ejecutar en local
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev   # http://localhost:3000  y  http://localhost:3000/admin
+cp .env.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:3001/api
+npm run dev                    # http://localhost:3000
 ```
 
-Requiere el backend corriendo en http://localhost:3001.
+Requiere el backend (`backend-marketplace`) corriendo.
+
+## Rutas y roles (src/proxy.ts)
+
+| Rol | Páginas |
+|---|---|
+| Sin sesión | /login, /register |
+| CUSTOMER | /, /products/[id] |
+| ADMIN | /, /products/[id], /admin |
+
+- Sin sesión → redirige a `/login?from=...`
+- CUSTOMER que entra a `/admin` → redirige a `/?denied=1`
+
+El JWT del backend se guarda en la cookie `token`; el proxy lo lee para validar el rol y
+todas las peticiones al backend envían `Authorization: Bearer <token>`.
+
+## Credenciales de prueba
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| ADMIN | admin@marketplace.com | Admin123* |
+| CUSTOMER | cliente@marketplace.com | Cliente123* |
+
+## Despliegue en Vercel
+
+1. Add New → Project → importar este repositorio (framework: Next.js).
+2. Environment Variables: `NEXT_PUBLIC_API_URL=https://<tu-backend>.onrender.com/api`
+3. Deploy. Luego copiar el dominio `https://<tu-app>.vercel.app` a la variable
+   `FRONTEND_URL` del backend en Render (CORS) y redeploy del backend.
