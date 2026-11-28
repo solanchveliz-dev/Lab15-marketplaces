@@ -20,8 +20,8 @@ const KEYWORDS = [
   ['Accesorios', /mouse|monitor|webcam|ssd|disco|teclado|cable|hub/i]
 ];
 
-const img = (text) =>
-  `https://placehold.co/800x600/1e1b4b/c4b5fd/png?font=montserrat&text=${encodeURIComponent(text)}`;
+// Placeholders antiguos (tema oscuro) que se reemplazan por el ícono de la categoría en la UI
+const OLD_PLACEHOLDER = 'placehold.co/';
 
 const PRODUCTS = [
   ['Laptop Lenovo IdeaPad 3', 2499.90, 'Laptop 15.6" Ryzen 5, 8GB RAM, 512GB SSD'],
@@ -86,17 +86,17 @@ const seedInitialData = async () => {
         precio,
         descripcion,
         categoryId: categoryFor(nombre, ids),
-        imageUrl: img(nombre)
+        imageUrl: null
       });
     }
   }
 
-  // Completa categoría e imagen de productos antiguos (p. ej. los del laboratorio)
+  // Completa la categoría de productos antiguos (p. ej. los del laboratorio)
   const products = await Product.findAll();
   for (const product of products) {
     const changes = {};
     if (!product.categoryId) changes.categoryId = categoryFor(product.nombre, ids);
-    if (!product.imageUrl) changes.imageUrl = img(product.nombre);
+    if (product.imageUrl && product.imageUrl.includes(OLD_PLACEHOLDER)) changes.imageUrl = null;
     if (Object.keys(changes).length) await product.update(changes);
   }
 
