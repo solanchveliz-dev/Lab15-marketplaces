@@ -7,11 +7,10 @@ import type { Role } from '@/types/auth';
 //  | Rol      | Páginas                              |
 //  | CUSTOMER | "/", "/products/[id]"                |
 //  | ADMIN    | "/", "/products/[id]", "/admin"      |
-// Páginas complementarias (/products, /cart) tienen el mismo acceso que "/".
-// Sin sesión solo se puede entrar a /login y /register.
+// "/" (landing) también es visible para visitantes sin cuenta.
+// /products/[id], /products, /cart -> CUSTOMER y ADMIN.  /admin -> solo ADMIN.
 const ROUTE_RULES: { match: (path: string) => boolean; roles: Role[] }[] = [
   { match: (p) => p === '/admin' || p.startsWith('/admin/'), roles: ['ADMIN'] },
-  { match: (p) => p === '/', roles: ['CUSTOMER', 'ADMIN'] },
   { match: (p) => p.startsWith('/products/'), roles: ['CUSTOMER', 'ADMIN'] },
   { match: (p) => p === '/products' || p === '/cart', roles: ['CUSTOMER', 'ADMIN'] },
 ];
@@ -33,7 +32,7 @@ export function proxy(request: NextRequest) {
   // Sin sesión -> login (recordando a dónde quería ir)
   if (!user) {
     const loginUrl = new URL('/login', request.url);
-    if (pathname !== '/') loginUrl.searchParams.set('from', pathname + search);
+    loginUrl.searchParams.set('from', pathname + search);
     const response = NextResponse.redirect(loginUrl);
     response.cookies.delete(TOKEN_COOKIE);
     return response;

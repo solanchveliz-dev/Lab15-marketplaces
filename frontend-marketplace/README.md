@@ -19,7 +19,7 @@ Requiere el backend (`backend-marketplace`) corriendo.
 | CUSTOMER | /, /products/[id] (y complementarias /products, /cart) |
 | ADMIN | /, /products/[id], /admin (y complementarias /products, /cart) |
 
-- Sin sesión → redirige a `/login`
+- Visitante sin sesión → puede ver la landing `/`; el resto redirige a `/login`
 - CUSTOMER que entra a `/admin` → redirige a `/?denied=1` (aviso de permisos)
 
 El JWT del backend se guarda en la cookie `token`; el proxy lo lee para validar el rol y

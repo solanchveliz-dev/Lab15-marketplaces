@@ -22,9 +22,10 @@
 | CUSTOMER | `/`, `/products/[id]` |
 | ADMIN | `/`, `/products/[id]`, `/admin` |
 
-- Sin sesión → cualquier página redirige a `/login`.
+- Visitante sin sesión: puede ver la landing `/` (productos y categorías); `/products/[id]`, `/products`, `/cart` y `/admin` redirigen a `/login`.
 - CUSTOMER que entra a `/admin` → redirige a `/` con aviso "No tienes permisos".
-- `/products` (catálogo) y `/cart` (carrito) son páginas complementarias con el mismo acceso que `/`.
+- `/products` (catálogo) y `/cart` (carrito) son páginas complementarias para CUSTOMER y ADMIN.
+- Backend: `GET /api/products` es público (landing); `GET /api/products/:id` requiere CUSTOMER o ADMIN; crear, editar y eliminar requiere ADMIN.
 
 ---
 
@@ -81,16 +82,16 @@
 - **Figura 20.** Tablas `users`, `roles` y `categories` (y columnas `categoryId`, `imageUrl` en `products`)
 - **Figura 21.** Página de registro (/register)
 - **Figura 22.** Página de inicio de sesión (/login)
-- **Figura 23.** Inicio (/) como CUSTOMER: hero, categorías y productos en tendencia
+- **Figura 23.** Landing (/) para visitante y como CUSTOMER: hero, categorías y productos en tendencia
 - **Figura 24.** Filtro por categoría aplicado en el inicio
 - **Figura 25.** Catálogo /products con filtros por categoría, precio y orden
 - **Figura 26.** Detalle de producto (/products/[id])
 - **Figura 27.** CUSTOMER intentando entrar a /admin → redirigido con aviso
-- **Figura 28.** Usuario sin sesión → redirigido a /login
+- **Figura 28.** Visitante sin sesión que abre un producto (/products/[id]) → redirigido a /login
 - **Figura 29.** Panel /admin como ADMIN (tabla de productos)
 - **Figura 30.** Modal "Nuevo producto" con categoría y URL de imagen
 - **Figura 31.** Gestión de categorías en el panel admin
-- **Figura 32.** Postman: sin token → 401; POST con token de CUSTOMER → 403
+- **Figura 32.** Postman: GET /api/products/1 sin token → 401; POST con token de CUSTOMER → 403
 - **Figura 33.** Backend desplegado en Render (Live) y variables de entorno
 - **Figura 34.** Frontend desplegado en Vercel
 - **Figura 35.** Variable `FRONTEND_URL` (CORS) en Render con el dominio de Vercel

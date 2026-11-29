@@ -95,14 +95,24 @@ export default async function HomePage({
               </span>
             </h1>
             <p className="mt-5 text-lg text-slate-300">
-              Hola {user?.nombre ?? ''}, descubre los últimos dispositivos y mejora tu estilo de vida.
+              {user ? `Hola ${user.nombre}, d` : 'D'}escubre los últimos dispositivos y mejora tu estilo de vida.
             </p>
-            <Link
-              href="/products"
-              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-brand-600/30 hover:opacity-90"
-            >
-              Ver productos <ArrowRightIcon className="h-4 w-4" />
-            </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href={user ? '/products' : '#tendencia'}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-brand-600/30 hover:opacity-90"
+              >
+                Ver productos <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+              {!user && (
+                <Link
+                  href="/register"
+                  className="inline-flex items-center rounded-xl border border-white/25 px-6 py-3.5 font-semibold text-white hover:bg-white/10"
+                >
+                  Crear cuenta
+                </Link>
+              )}
+            </div>
             <div className="mt-10 flex flex-wrap gap-6 text-sm text-slate-300">
               <span className="flex items-center gap-2"><BadgeCheckIcon className="h-5 w-5" /> Productos innovadores</span>
               <span className="flex items-center gap-2"><ShieldCheckIcon className="h-5 w-5" /> Marcas confiables</span>
@@ -174,7 +184,7 @@ export default async function HomePage({
       )}
 
       {/* EN TENDENCIA */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="tendencia" className="mx-auto max-w-7xl scroll-mt-48 px-4 sm:px-6 lg:px-8">
         <SectionTitle title="Productos en tendencia" href="/products?sort=recent" />
         <ProductRow products={trending.slice(0, 5)} />
       </section>
@@ -225,6 +235,24 @@ export default async function HomePage({
           </div>
         ))}
       </section>
+
+      {!user && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-brand-100 bg-brand-50 px-8 py-8 md:flex-row">
+            <p className="text-lg font-semibold text-slate-900">
+              Inicia sesión para ver el detalle de los productos y comprar.
+            </p>
+            <div className="flex gap-3">
+              <Link href="/login" className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                Iniciar sesión
+              </Link>
+              <Link href="/register" className="rounded-xl border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 hover:bg-white">
+                Crear cuenta
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <Newsletter />
     </div>
