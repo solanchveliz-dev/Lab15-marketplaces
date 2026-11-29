@@ -27,7 +27,7 @@ automáticamente los roles, las categorías y dos usuarios de prueba:
 | POST | /api/auth/register | Público (crea CUSTOMER) |
 | POST | /api/auth/login | Público |
 | GET | /api/auth/me | Autenticado |
-| GET | /api/products?categoryId=1,2&q=&minPrice=&maxPrice=&sort=recent\|price_asc\|price_desc\|name | CUSTOMER, ADMIN |
+| GET | /api/products?categoryId=1,2&q=&minPrice=&maxPrice=&sort=recent\|price_asc\|price_desc\|name | Público |
 | GET | /api/products/:id | CUSTOMER, ADMIN |
 | POST / PUT / DELETE | /api/products(/:id) | ADMIN |
 | GET | /api/categories (incluye productCount) | Público |

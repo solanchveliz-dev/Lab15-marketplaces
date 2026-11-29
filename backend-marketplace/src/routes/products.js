@@ -3,8 +3,10 @@ const router = express.Router();
 const productController = require('../controllers/product.controller');
 const { verifyToken, authorizeRoles } = require('../middlewares/auth');
 
-// Lectura ("/" y "/products/[id]" del frontend): CUSTOMER y ADMIN
-router.get('/', verifyToken, authorizeRoles('CUSTOMER', 'ADMIN'), productController.getAllProducts);
+// Listado público: la página de inicio "/" se muestra a visitantes sin cuenta
+router.get('/', productController.getAllProducts);
+
+// Detalle ("/products/[id]" del frontend): solo CUSTOMER y ADMIN
 router.get('/:id', verifyToken, authorizeRoles('CUSTOMER', 'ADMIN'), productController.getProductById);
 
 // Escritura ("/admin" del frontend): solo ADMIN
